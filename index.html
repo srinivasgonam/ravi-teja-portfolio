@@ -15,7 +15,7 @@
 <meta name="twitter:description" content="15+ years across 3D, XR, AI, brand systems and corporate communications.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Onest:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Anek+Telugu:wght@700&family=Anek+Devanagari:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Onest:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cinzel:wght@600&family=Anek+Telugu:wght@700&family=Anek+Devanagari:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
   "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.19/dist/lenis.mjs",
@@ -88,6 +88,15 @@ main{position:relative;width:100%;overflow-x:clip}
 .pre-brand{font-family:var(--font-display),"Anek Telugu","Anek Devanagari",sans-serif;font-weight:400;font-size:clamp(3rem,9vw,9rem);text-transform:uppercase;line-height:1.05;letter-spacing:-.01em;text-align:center;overflow:hidden;padding:.06em .04em .12em;max-width:100%}
 .pre-brand:lang(hi),.pre-brand:lang(te){font-weight:700;letter-spacing:0;line-height:1.45;font-size:clamp(2rem,7vw,7rem)}
 .pre-brand span{display:block;padding-bottom:.06em;background:linear-gradient(100deg,var(--foreground) 0%,var(--foreground) 36%,var(--accent-2) 50%,var(--foreground) 64%,var(--foreground) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:pre-in 520ms var(--expo) both,pre-shine 1s ease-out both}
+/* English name is typed out: a hidden full copy holds the width so nothing shifts */
+.pre-brand:lang(en){font-family:"Cinzel",var(--font-serif);font-weight:600;font-size:clamp(1.3rem,7vw,7.5rem);text-transform:uppercase;letter-spacing:.06em;line-height:1.2;white-space:pre;overflow:visible}
+.pre-brand .pre-type{position:relative;background:none;color:var(--foreground);-webkit-text-fill-color:currentColor;animation:none}
+.pre-type s{position:absolute;left:0;top:0;text-decoration:none;filter:drop-shadow(0 0 .35em rgba(255,59,29,.35))}
+.pre-type b{font-weight:inherit;background:linear-gradient(180deg,#fff6ea 30%,#ffb98f 68%,#ff5a2c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pre-type u{text-decoration:none;visibility:hidden}
+.pre-type i{display:inline-block;width:max(2px,.035em);height:.95em;margin-left:.04em;vertical-align:-.16em;background:var(--accent)}
+.pre-type.idle i{animation:pre-caret 800ms steps(1) infinite}
+@keyframes pre-caret{50%{opacity:0}}
 @keyframes pre-in{from{transform:translateY(75%);opacity:0}to{transform:none;opacity:1}}
 @keyframes pre-shine{from{background-position:100% 0}to{background-position:0 0}}
 
@@ -460,7 +469,7 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 <div class="grain" aria-hidden="true"></div>
 
 <div class="preloader" id="preloader" aria-hidden="true">
-  <div class="pre-brand" id="pre-brand" lang="en"><span>Ravi Teja Chillara</span></div>
+  <div class="pre-brand" id="pre-brand" lang="en"><span class="pre-type idle"><u>Ravi Teja Chillara</u><s><b></b><i></i></s></span></div>
 </div>
 
 <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
@@ -875,12 +884,20 @@ const NAMES = [['en','Ravi Teja Chillara'],['hi','रवि तेजा चि�
 const setName = i => { if (i === nameI) return; nameI = i; preBrand.lang = NAMES[i][0]; preBrand.innerHTML = `<span>${NAMES[i][1]}</span>`; };
 if (reduce){ pre.classList.add('done'); heroIn(); }
 else { lenis && lenis.stop(); window.scrollTo(0,0);
-  const t0 = performance.now();
-  const tick = t => { const p = clamp((t - t0) / 1700); setName(p < .34 ? 0 : p < .67 ? 1 : 2);
-    if (p < 1) return requestAnimationFrame(tick);
+  // type the English name with a slight human rhythm, then show Hindi and Telugu
+  const EN = NAMES[0][1], type = $('.pre-type', preBrand), typed = $('b', type);
+  let at = 250; const keys = [...EN].map((c, i) => { const t = at; at += c === ' ' ? 130 : 55 + (i * 37 % 30); return t; });
+  const hiAt = at + 500, teAt = hiAt + 560, endAt = teAt + 560; let t0 = 0, shown = 0;
+  const tick = now => { t0 ||= now; const t = now - t0;
+    if (t < hiAt) { const n = keys.filter(k => k <= t).length;
+      if (n !== shown) { shown = n; typed.textContent = EN.slice(0, n); }
+      type.classList.toggle('idle', n === 0 || n === EN.length); }
+    else setName(t < teAt ? 1 : 2);
+    if (t < endAt) return requestAnimationFrame(tick);
     pre.classList.add('fade');
     setTimeout(() => { pre.classList.add('wipe'); setTimeout(heroIn, 250); setTimeout(() => { pre.classList.add('done'); lenis && lenis.start(); }, 680); }, 500); };
-  requestAnimationFrame(tick); }
+  // wait briefly for the typing font so it doesn't swap mid-word
+  Promise.race([document.fonts.load('600 1em "Cinzel"').catch(() => {}), new Promise(r => setTimeout(r, 800))]).then(() => requestAnimationFrame(tick)); }
 
 /* ── nav ── */
 const header = $('#header'), burger = $('#burger'), mobileMenu = $('#mobile-menu');
