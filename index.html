@@ -526,7 +526,6 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
   <div class="hero-space"></div>
   <div class="hero-figure" id="hero-figure" aria-hidden="true"></div>
   <div class="hero-portrait-wrap" id="portrait-wrap">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lq-hero" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1"/></filter></svg>
     <img class="hero-portrait" id="hero-portrait" src="assets/ravi-cutout.webp" width="874" height="996" alt="Ravi Teja Chillara in a black blazer" fetchpriority="high">
   </div>
   <span class="chip c1" aria-hidden="true">AI · XR · 3D</span>
@@ -1024,15 +1023,6 @@ function liquid(fig){
   return { rerender: k => renderArt(fig, k) };
 }
 const liquids = new Map(); $$('.liquid').forEach(f => liquids.set(f, liquid(f)));
-
-/* hero portrait liquid hover */
-(() => { const img = $('#hero-portrait'), turb = $('#lq-hero feTurbulence'), disp = $('#lq-hero feDisplacementMap'); if (!finePointer || reduce) return;
-  let x = 0, v = 0, target = 0, running = false, last = 0;
-  const step = t => { const dt = Math.min(.033, (t - last) / 1000 || .016); last = t; v += (140 * (target - x) - 13 * v) * dt; x += v * dt; const k = Math.max(0, x);
-    disp.setAttribute('scale', (1 + k * 29).toFixed(2)); turb.setAttribute('baseFrequency', (0.009 + k * 0.013).toFixed(4));
-    if (Math.abs(target - x) < .001 && Math.abs(v) < .001){ running = false; if (!target) img.style.filter = ''; return; } requestAnimationFrame(step); };
-  const go = on => { if (innerWidth <= 768) return; target = on ? 1 : 0; img.style.filter = 'url(#lq-hero)'; if (!running){ running = true; last = performance.now(); requestAnimationFrame(step); } };
-  img.addEventListener('pointerenter', () => go(true)); img.addEventListener('pointerleave', () => go(false)); })();
 
 /* ── principles ── */
 const VOICES = [
