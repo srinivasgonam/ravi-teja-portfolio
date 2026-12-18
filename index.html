@@ -19,7 +19,7 @@
 <script type="importmap">
 { "imports": {
   "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.19/dist/lenis.mjs",
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
 } }
 </script>
 <style>
@@ -60,7 +60,7 @@ main{position:relative;width:100%;overflow-x:clip}
 @media (min-width:640px){.section-head{flex-direction:row;align-items:flex-end;justify-content:space-between}}
 .grid-12{display:grid;grid-template-columns:1fr;gap:3rem}
 @media (min-width:1024px){.grid-12{grid-template-columns:repeat(12,1fr);gap:var(--gutter)}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c3{grid-column:span 3}}
-.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.05;animation:grain 1.2s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
 /* ═════════ text reveals ═════════ */
@@ -70,6 +70,7 @@ main{position:relative;width:100%;overflow-x:clip}
 .char-line{display:block;white-space:nowrap;overflow:hidden;padding-top:.04em}
 .char{display:inline-block;transform:translateY(100%);opacity:0;transition:transform 900ms var(--expo),opacity 900ms var(--expo);transition-delay:calc(var(--i)*52ms + var(--base,0ms))}
 .is-in .char{transform:none;opacity:1}
+.char-line{min-height:calc(1lh + .04em)}
 .word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .word-inner{display:inline-block;transform:translateY(18px);opacity:0;transition:transform 520ms var(--quart),opacity 520ms var(--quart);transition-delay:calc(var(--i)*22ms)}
 .is-in .word-inner{transform:none;opacity:1}
@@ -736,6 +737,11 @@ const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;
 const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a, v));
 
+/* ── film grain: rasterise the noise SVG once into a PNG tile (an SVG filter as a tiled background is re-drawn on the CPU) ── */
+{ const g = $('.grain'), img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0); let u; try { u = c.toDataURL(); } catch { u = img.src; } g.style.backgroundImage = `url("${u}")`; };
+  img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"; }
+
 /* ── Lenis ── */
 let lenis = null;
 try { const { default: Lenis } = await import('lenis');
@@ -795,7 +801,12 @@ const ART = {
     pts.forEach(p=> o+=`<rect x="${(p[0]-3*w/400).toFixed(1)}" y="${(p[1]-3*w/400).toFixed(1)}" width="${6*w/400}" height="${6*w/400}" fill="${ramp(p[1]/h)}"/>`); return o; }
 };
 const artSVG = (kind, w, h) => { const id = ++artId; return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg(w,h,id)}${ART[kind](w,h)}</svg>`; };
-function renderArt(fig, kind){ let m = fig.querySelector('.liquid-media'); if (!m){ m = document.createElement('div'); m.className = 'liquid-media'; fig.prepend(m); } m.innerHTML = artSVG(kind, 400, 500); }
+// build the heavy generative SVGs only when their section comes near the viewport
+const lazyIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; lazyIO.unobserve(e.target); const f = e.target._lazy; e.target._lazy = null; f && f(); }), { rootMargin: '120% 0px' });
+const lazy = (el, fn) => { el._lazy = fn; lazyIO.observe(el); };
+function renderArt(fig, kind){ let m = fig.querySelector('.liquid-media'); if (!m){ m = document.createElement('div'); m.className = 'liquid-media'; fig.prepend(m); }
+  const draw = () => { m.innerHTML = artSVG(kind, 400, 500); };
+  if (fig._drawn) draw(); else lazy(fig, () => { fig._drawn = true; draw(); }); }
 
 /* ── expertise data → arc cards + grid ── */
 const ICON = {
@@ -814,7 +825,7 @@ const XP = [
   { t:'Digital Strategy & Web', i:'web', art:'phyllo', d:'Web development, digital marketing and digital ecosystems.', tags:['Web Dev','Digital Marketing','Strategy','Logistics Frameworks'] },
 ];
 $('#arc-wheel').innerHTML = Array.from({ length: 12 }, (_, k) => { const x = XP[k % 6];
-  return `<div class="arc-card" style="--a:${k * 30}deg" aria-hidden="true">${`<div class="liquid-media">${artSVG(x.art, 220, 270)}</div>`}<span class="n">0${k % 6 + 1}</span><span class="t">${esc(x.t)}</span></div>`; }).join('');
+  return `<div class="arc-card" style="--a:${k * 30}deg" aria-hidden="true">${`<div class="liquid-media" data-art="${x.art}"></div>`}<span class="n">0${k % 6 + 1}</span><span class="t">${esc(x.t)}</span></div>`; }).join('');
 $('#xp-grid').innerHTML = XP.map((x, i) => `<div class="xp-item" data-reveal style="--delay:${(i % 3) * 90}ms">
   <h3 class="xp-title"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x.i]}</svg>${esc(x.t)}</h3><p>${esc(x.d)}</p>
   <ul class="tags">${x.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
@@ -827,12 +838,14 @@ const WORK = [
   { k:'04 · Since 2018', t:'Sanskrutha', t2:'', name:'Sanskrutha', em:'AR / VR', art:'iso', d:'Immersive AR/VR experiences for education and branding.', href:null },
 ];
 $('#slides').innerHTML = WORK.map((w, i) => `<article class="slide${i === 0 ? ' on' : ''}" data-i="${i}" aria-hidden="${i ? 'true' : 'false'}"${i ? ' inert' : ''}>
-  <div class="slide-bg">${artSVG(w.art, 1600, 1000)}</div>
+  <div class="slide-bg" data-art="${w.art}"></div>
   <div class="slide-copy"><p class="slide-k slide-kicker">${esc(w.k)}</p>
     <h3 class="slide-title">${esc(w.t)}${w.t2 ? '<br>' + esc(w.t2) : ''}<em>${esc(w.em)}</em></h3>
     <p class="slide-desc">${esc(w.d)}</p></div>
   ${w.href ? `<a class="slide-btn" href="${w.href}" target="_blank" rel="noreferrer noopener" aria-label="Open ${esc(w.name)} on ${w.label}" data-magnetic>↗</a>` : `<a class="slide-btn" href="#contact" aria-label="Ask about ${esc(w.name)}" data-magnetic>→</a>`}
 </article>`).join('');
+lazy($('#arc-stage'), () => $$('#arc-wheel .liquid-media').forEach(m => { m.innerHTML = artSVG(m.dataset.art, 220, 270); }));
+lazy($('#slides'), () => $$('#slides .slide-bg').forEach(b => { b.innerHTML = artSVG(b.dataset.art, 1600, 1000); }));
 $('#work-dots').innerHTML = WORK.map((w, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}">${esc(w.name)}</button>`).join('');
 
 /* ── text splitting ── */
@@ -869,7 +882,8 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersectin
 const watch = () => [...splitEls.filter(el => el.id !== 'reel-h'), ...$$('[data-reveal]'), $('#v-art')].forEach(el => io.observe(el));
 
 /* ── hero sequence ── */
-function heroIn(){ const at = (ms, fn) => setTimeout(fn, reduce ? 0 : ms);
+let heroStarted = false;
+function heroIn(){ heroStarted = true; const at = (ms, fn) => setTimeout(fn, reduce ? 0 : ms);
   at(0, () => $('#hero-name').classList.add('is-in'));
   at(120, () => $('#hero-portrait').classList.add('is-in'));
   at(200, () => $('#hero-roles').classList.add('is-in'));
@@ -1051,13 +1065,25 @@ if (finePointer && !reduce){
     R.vx += (220*(px-R.x) - 24*R.vx)*dt; R.x += R.vx*dt; R.vy += (220*(py-R.y) - 24*R.vy)*dt; R.y += R.vy*dt;
     R.vw += (260*(size-R.w) - 26*R.vw)*dt; R.w += R.vw*dt; R.vh += (260*(size-R.h) - 26*R.vh)*dt; R.h += R.vh*dt;
     ring.style.width = R.w + 'px'; ring.style.height = R.h + 'px'; ring.style.transform = `translate3d(${R.x - R.w/2}px,${R.y - R.h/2}px,0)`;
+    // sleep once the ring has settled; the next pointermove wakes it
+    if (Math.abs(px - R.x) + Math.abs(py - R.y) + Math.abs(size - R.w) + Math.abs(size - R.h) < .1 && Math.abs(R.vx) + Math.abs(R.vy) + Math.abs(R.vw) + Math.abs(R.vh) < .1){ cursorOn = false; return; }
     requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+  let cursorOn = false;
+  const wake = () => { if (cursorOn) return; cursorOn = true; last = performance.now(); requestAnimationFrame(loop); };
+  addEventListener('pointermove', wake, { passive: true }); addEventListener('pointerover', wake, { passive: true });
 }
 runScroll();
 
 /* ═════════ hero 3D: golden-angle sphere + fire ring + embers (pin) → unfolds into a golden spiral on scroll ═════════ */
-try {
+// Skip the WebGL hero on machines without a real GPU (software rendering makes every frame a long CPU task).
+const gpuOK = (() => { try { const c = document.createElement('canvas'), o = { failIfMajorPerformanceCaveat: true };
+  const gl = c.getContext('webgl2', o) || c.getContext('webgl', o); if (!gl) return false;
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info'), name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+  gl.getExtension('WEBGL_lose_context')?.loseContext(); return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name); } catch { return false; } })();
+if (gpuOK) try {
+  // load three.js only once the intro has finished, so it doesn't compete with first paint
+  if (!heroStarted) await new Promise(r => addEventListener('hero:in', r, { once: true }));
+  await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 600 }));
   const THREE = await import('three');
   const host = $('#hero-figure'), hero = heroEl, small = innerWidth < 768, N = small ? 3000 : 8000;
   const renderer = new THREE.WebGLRenderer({ antialias: !small, alpha: true, powerPreference: 'high-performance' });
@@ -1130,9 +1156,8 @@ try {
   const size = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); place(); };
   size(); addEventListener('resize', size); $('#hero-portrait').addEventListener('load', size);
 
-  let mx = 0, my = 0, sx = 0, sy = 0, sp = 0, visible = true, started = reduce, running = false; const t0 = performance.now();
+  let mx = 0, my = 0, sx = 0, sy = 0, sp = 0, visible = true, started = true, running = false; const t0 = performance.now();
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-  addEventListener('hero:in', () => { started = true; });
   const kick = () => { if (running || !visible || document.hidden || ring.open >= 1) return; running = true; requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }, { threshold: 0 }).observe(hero);
   document.addEventListener('visibilitychange', kick); onScroll(kick);
