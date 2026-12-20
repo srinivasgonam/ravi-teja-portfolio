@@ -562,7 +562,7 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
   <p class="hero-cue fade-up" id="hero-cue">Scroll to enter</p>
 </section>
 <section class="reel" id="reel" aria-label="Meet Ravi Teja">
-  <video class="reel-video" id="reel-video" src="assets/hero-reel.mp4" poster="assets/hero-reel-poster.jpg" muted loop playsinline preload="none" aria-label="Ravi Teja at a desk with a laptop, looking up to speak to the camera"></video>
+  <video class="reel-video" id="reel-video" src="assets/hero-reel.mp4" poster="assets/hero-reel-poster.jpg" playsinline preload="none" aria-label="Ravi Teja at a desk with a laptop, looking up to speak to the camera"></video>
   <div class="reel-copy">
     <p class="eyebrow">Hello, I'm Ravi Teja</p>
     <h2 class="display reel-h" data-text="Creative Technologist &amp; Trainer" id="reel-h">Creative Technologist &amp; Trainer</h2>
@@ -984,16 +984,22 @@ const updateReel = () => { if (reduce) return;
 onScroll(updateReel);
 if (reduce){ reel.classList.add('is-in'); reelH.classList.add('is-in'); }
 
-const playBtn = $('#reel-play'), soundBtn = $('#reel-sound'); let userPaused = reduce, reelSeen = false;
-const P_PLAY = 'M8 5v14l11-7z', P_PAUSE = 'M6 19h4V5H6zm8-14v14h4V5z', P_MUTE = 'M3 9v6h4l5 5V4L7 9z', P_SND = 'M3 9v6h4l5 5V4L7 9zm11.5-1.5v9a4.5 4.5 0 0 0 0-9z';
-const syncCtl = () => { $('path', playBtn).setAttribute('d', vid.paused ? P_PLAY : P_PAUSE); $('span', playBtn).textContent = vid.paused ? 'Play' : 'Pause';
+// plays once by itself (with sound when the browser allows it), then stops; Replay / Unmute stay with the visitor
+const playBtn = $('#reel-play'), soundBtn = $('#reel-sound'); let userPaused = reduce, reelSeen = false, soundSet = false, autoMuted = false, done = false;
+const P_PLAY = 'M8 5v14l11-7z', P_PAUSE = 'M6 19h4V5H6zm8-14v14h4V5z', P_REPLAY = 'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z', P_MUTE = 'M3 9v6h4l5 5V4L7 9z', P_SND = 'M3 9v6h4l5 5V4L7 9zm11.5-1.5v9a4.5 4.5 0 0 0 0-9z';
+const syncCtl = () => { const again = done && vid.paused; $('path', playBtn).setAttribute('d', again ? P_REPLAY : vid.paused ? P_PLAY : P_PAUSE); $('span', playBtn).textContent = again ? 'Replay' : vid.paused ? 'Play' : 'Pause';
   $('path', soundBtn).setAttribute('d', vid.muted ? P_MUTE : P_SND); $('span', soundBtn).textContent = vid.muted ? 'Unmute' : 'Mute'; };
-['play','pause','volumechange'].forEach(e => vid.addEventListener(e, syncCtl)); syncCtl();
-const tryPlay = () => vid.play().catch(() => {});
-playBtn.addEventListener('click', () => { userPaused = !vid.paused; vid.paused ? tryPlay() : vid.pause(); });
-soundBtn.addEventListener('click', () => { vid.muted = !vid.muted; if (!vid.muted && vid.paused){ userPaused = false; tryPlay(); } });
+// remember the finish ourselves: vid.ended resets if the browser reloads the file
+vid.addEventListener('ended', () => { done = true; });
+['play','pause','ended','volumechange'].forEach(e => vid.addEventListener(e, syncCtl)); syncCtl();
+// browsers refuse sound before the visitor has clicked or pressed a key: fall back to a muted start
+const tryPlay = () => vid.play().catch(e => { if (e.name === 'NotAllowedError' && !vid.muted && !soundSet){ vid.muted = autoMuted = true; vid.play().catch(() => {}); } });
+const giveSound = e => { if (!autoMuted || soundSet || e.target.closest?.('.reel-ctl')) return; autoMuted = false; vid.muted = false; };
+['pointerup','keydown'].forEach(t => addEventListener(t, giveSound, { passive: true }));
+playBtn.addEventListener('click', () => { userPaused = !vid.paused; if (!vid.paused) return vid.pause(); if (done){ done = false; vid.currentTime = 0; } tryPlay(); });
+soundBtn.addEventListener('click', () => { soundSet = true; autoMuted = false; vid.muted = !vid.muted; if (!vid.muted && vid.paused && !done){ userPaused = false; tryPlay(); } });
 const gateVideo = () => { const r = reel.getBoundingClientRect(), seen = !document.hidden && r.bottom > innerHeight * .15 && r.top < innerHeight && (reduce || ring.fade > 0);
-  if (seen === reelSeen) return; reelSeen = seen; if (seen){ if (!userPaused) tryPlay(); } else vid.pause(); };
+  if (seen === reelSeen) return; reelSeen = seen; if (seen){ if (!userPaused && !done) tryPlay(); } else vid.pause(); };
 onScroll(gateVideo); document.addEventListener('visibilitychange', gateVideo);
 if (!reduce && !navigator.connection?.saveData) addEventListener('hero:in', () => setTimeout(() => { vid.preload = 'auto'; }, 1200), { once: true });
 
