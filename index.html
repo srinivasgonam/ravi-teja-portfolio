@@ -300,11 +300,11 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 .about-h{max-width:17ch}
 .about-copy{margin-top:2rem;max-width:46ch}
 .about-copy p+p{margin-top:1.25rem}
-.glance li{display:grid;grid-template-columns:11rem 1fr;column-gap:1.5rem;align-items:baseline;border-top:1px solid var(--line);padding:1.35rem 0}
-.glance li:last-child{border-bottom:1px solid var(--line)}
+.glance > div{display:grid;grid-template-columns:11rem 1fr;column-gap:1.5rem;align-items:baseline;border-top:1px solid var(--line);padding:1.35rem 0}
+.glance > div:last-child{border-bottom:1px solid var(--line)}
 .glance dt{font-size:var(--fs-eyebrow);text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}
 .glance dd{font-size:1.25rem;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-@media (max-width:640px){.glance li{grid-template-columns:1fr;row-gap:.4rem}}
+@media (max-width:640px){.glance > div{grid-template-columns:1fr;row-gap:.4rem}}
 
 /* ═════════ liquid image + art ═════════ */
 .liquid{position:relative;overflow:hidden;background:var(--surface);border-radius:.125rem;isolation:isolate}
@@ -349,7 +349,7 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
   box-shadow:0 1.5rem 3rem rgba(0,0,0,.45)}
 .arc-card .liquid-media{position:absolute;inset:0}
 .arc-card .t{position:absolute;inset:auto 0 0 0;z-index:2;padding:.8rem .9rem;background:linear-gradient(transparent,rgba(8,8,10,.92));font-size:.8125rem;font-weight:600;line-height:1.2;letter-spacing:-.01em}
-.arc-card .n{position:absolute;top:.7rem;left:.8rem;z-index:2;font-size:.6875rem;letter-spacing:.16em;color:var(--accent)}
+.arc-card .n{position:absolute;top:.7rem;left:.8rem;z-index:2;font-size:.6875rem;letter-spacing:.16em;color:#dc4a34}
 @media (max-width:640px){.arc-card .t{font-size:.6875rem;padding:.5rem}}
 .arc-copy{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);width:min(38rem,88vw);text-align:center}
 .arc-copy .eyebrow{justify-content:center}
@@ -507,7 +507,7 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 
 <header class="site-header" id="header">
   <nav class="site-nav" aria-label="Primary">
-    <a class="logo" href="#top" data-magnetic aria-label="Ravi Teja Chillara, back to top"><span class="mono">RTC</span><span class="logo-name">Ravi Teja Chillara</span></a>
+    <a class="logo" href="#top" data-magnetic><span class="mono">RTC</span> <span class="logo-name">Ravi Teja Chillara</span><span class="sr-only">, back to top</span></a>
     <ul class="nav-links" id="nav-links">
       <li><a href="#about">About</a></li><li><a href="#now">Now</a></li><li><a href="#expertise">Expertise</a></li>
       <li><a href="#journey">Journey</a></li><li><a href="#training">Training</a></li><li><a href="#work">Work</a></li><li><a href="#contact">Contact</a></li>
@@ -549,7 +549,7 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
   <div class="hero-space"></div>
   <div class="hero-figure" id="hero-figure" aria-hidden="true"></div>
   <div class="hero-portrait-wrap" id="portrait-wrap">
-    <img class="hero-portrait" id="hero-portrait" src="assets/ravi-cutout.webp" width="874" height="996" alt="Ravi Teja Chillara in a black blazer" fetchpriority="high">
+    <img class="hero-portrait" id="hero-portrait" src="assets/ravi-cutout.webp" srcset="assets/ravi-cutout-480.webp 480w, assets/ravi-cutout-640.webp 640w, assets/ravi-cutout.webp 874w" sizes="(max-width:767px) 72vw, (max-width:1024px) 50vh, 71vh" width="874" height="996" alt="Ravi Teja Chillara in a black blazer" fetchpriority="high">
   </div>
   <span class="chip c1" aria-hidden="true">AI · XR · 3D</span>
   <span class="chip c2" aria-hidden="true">Brand &amp; Comms</span>
@@ -562,7 +562,7 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
   <p class="hero-cue fade-up" id="hero-cue">Scroll to enter</p>
 </section>
 <section class="reel" id="reel" aria-label="Meet Ravi Teja">
-  <video class="reel-video" id="reel-video" src="assets/hero-reel.mp4" poster="assets/hero-reel-poster.jpg" playsinline preload="none" aria-label="Ravi Teja at a desk with a laptop, looking up to speak to the camera"></video>
+  <video class="reel-video" id="reel-video" src="assets/hero-reel.mp4" poster="assets/hero-reel-poster.webp" muted playsinline preload="none" aria-label="Ravi Teja at a desk with a laptop, looking up to speak to the camera"></video>
   <div class="reel-copy">
     <p class="eyebrow">Hello, I'm Ravi Teja</p>
     <h2 class="display reel-h" data-text="Creative Technologist &amp; Trainer" id="reel-h">Creative Technologist &amp; Trainer</h2>
@@ -601,13 +601,13 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
     <div class="c6" style="padding-top:.5rem">
       <p class="label" style="margin-bottom:1rem" data-reveal>At a glance</p>
       <dl class="glance">
-        <li data-reveal><dt>Based in</dt><dd>Hyderabad, Telangana</dd></li>
-        <li data-reveal style="--delay:90ms"><dt>Current role</dt><dd>Graphic Communications Manager, PepsiCo</dd></li>
-        <li data-reveal style="--delay:180ms"><dt>Ventures</dt><dd>Quantocos · Sanskrutha</dd></li>
-        <li data-reveal style="--delay:270ms"><dt>Experience</dt><dd>15+ years</dd></li>
-        <li data-reveal style="--delay:360ms"><dt>Education</dt><dd>Manipal University Jaipur · B.C.A., IIHE (2008)</dd></li>
-        <li data-reveal style="--delay:450ms"><dt>Languages</dt><dd>Telugu · Hindi · English</dd></li>
-        <li data-reveal style="--delay:540ms"><dt>Focus</dt><dd>AI · XR/3D · Design · Strategy</dd></li>
+        <div data-reveal><dt>Based in</dt><dd>Hyderabad, Telangana</dd></div>
+        <div data-reveal style="--delay:90ms"><dt>Current role</dt><dd>Graphic Communications Manager, PepsiCo</dd></div>
+        <div data-reveal style="--delay:180ms"><dt>Ventures</dt><dd>Quantocos · Sanskrutha</dd></div>
+        <div data-reveal style="--delay:270ms"><dt>Experience</dt><dd>15+ years</dd></div>
+        <div data-reveal style="--delay:360ms"><dt>Education</dt><dd>Manipal University Jaipur · B.C.A., IIHE (2008)</dd></div>
+        <div data-reveal style="--delay:450ms"><dt>Languages</dt><dd>Telugu · Hindi · English</dd></div>
+        <div data-reveal style="--delay:540ms"><dt>Focus</dt><dd>AI · XR/3D · Design · Strategy</dd></div>
       </dl>
     </div>
   </div>
@@ -761,7 +761,7 @@ const clamp = (v, a=0, b=1) => Math.min(b, Math.max(a, v));
 
 /* ── film grain: rasterise the noise SVG once into a PNG tile (an SVG filter as a tiled background is re-drawn on the CPU) ── */
 { const g = $('.grain'), img = new Image();
-  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0); let u; try { u = c.toDataURL(); } catch { u = img.src; } g.style.backgroundImage = `url("${u}")`; };
+  img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(img, 0, 0); let u; try { u = c.toDataURL('image/webp', .8); } catch { u = img.src; } g.style.backgroundImage = `url("${u}")`; };
   img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"; }
 
 /* ── Lenis ── */
@@ -913,8 +913,8 @@ addEventListener('resize', () => { if (Math.abs(innerWidth - rw) < 40) return; r
 
 /* statement words */
 const st = $('#statement'), hot = (st.dataset.hot || '').split(',');
-st.setAttribute('aria-label', st.textContent);
-st.innerHTML = st.textContent.split(' ').map(w => `<span class="sw${hot.some(h => w.startsWith(h)) ? ' hot' : ''}" aria-hidden="true">${esc(w)}</span>`).join(' ');
+const stText = st.textContent;
+st.innerHTML = `<span class="sr-only">${esc(stText)}</span>` + stText.split(' ').map(w => `<span class="sw${hot.some(h => w.startsWith(h)) ? ' hot' : ''}" aria-hidden="true">${esc(w)}</span>`).join(' ');
 const sws = $$('.sw', st);
 onScroll(() => { const r = st.getBoundingClientRect(), vh = innerHeight; const p = clamp((vh * .82 - r.top) / (r.height + vh * .3));
   const n = Math.round(p * sws.length); sws.forEach((w, i) => w.classList.toggle('lit', i < n)); });
@@ -984,20 +984,17 @@ const updateReel = () => { if (reduce) return;
 onScroll(updateReel);
 if (reduce){ reel.classList.add('is-in'); reelH.classList.add('is-in'); }
 
-// plays once by itself (with sound when the browser allows it), then stops; Replay / Unmute stay with the visitor
-const playBtn = $('#reel-play'), soundBtn = $('#reel-sound'); let userPaused = reduce, reelSeen = false, soundSet = false, autoMuted = false, done = false;
+// plays once by itself, muted, then stops; Replay / Unmute stay with the visitor
+const playBtn = $('#reel-play'), soundBtn = $('#reel-sound'); let userPaused = reduce, reelSeen = false, done = false;
 const P_PLAY = 'M8 5v14l11-7z', P_PAUSE = 'M6 19h4V5H6zm8-14v14h4V5z', P_REPLAY = 'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z', P_MUTE = 'M3 9v6h4l5 5V4L7 9z', P_SND = 'M3 9v6h4l5 5V4L7 9zm11.5-1.5v9a4.5 4.5 0 0 0 0-9z';
 const syncCtl = () => { const again = done && vid.paused; $('path', playBtn).setAttribute('d', again ? P_REPLAY : vid.paused ? P_PLAY : P_PAUSE); $('span', playBtn).textContent = again ? 'Replay' : vid.paused ? 'Play' : 'Pause';
   $('path', soundBtn).setAttribute('d', vid.muted ? P_MUTE : P_SND); $('span', soundBtn).textContent = vid.muted ? 'Unmute' : 'Mute'; };
 // remember the finish ourselves: vid.ended resets if the browser reloads the file
 vid.addEventListener('ended', () => { done = true; });
 ['play','pause','ended','volumechange'].forEach(e => vid.addEventListener(e, syncCtl)); syncCtl();
-// browsers refuse sound before the visitor has clicked or pressed a key: fall back to a muted start
-const tryPlay = () => vid.play().catch(e => { if (e.name === 'NotAllowedError' && !vid.muted && !soundSet){ vid.muted = autoMuted = true; vid.play().catch(() => {}); } });
-const giveSound = e => { if (!autoMuted || soundSet || e.target.closest?.('.reel-ctl')) return; autoMuted = false; vid.muted = false; };
-['pointerup','keydown'].forEach(t => addEventListener(t, giveSound, { passive: true }));
+const tryPlay = () => vid.play().catch(() => {});
 playBtn.addEventListener('click', () => { userPaused = !vid.paused; if (!vid.paused) return vid.pause(); if (done){ done = false; vid.currentTime = 0; } tryPlay(); });
-soundBtn.addEventListener('click', () => { soundSet = true; autoMuted = false; vid.muted = !vid.muted; if (!vid.muted && vid.paused && !done){ userPaused = false; tryPlay(); } });
+soundBtn.addEventListener('click', () => { vid.muted = !vid.muted; if (!vid.muted && vid.paused && !done){ userPaused = false; tryPlay(); } });
 const gateVideo = () => { const r = reel.getBoundingClientRect(), seen = !document.hidden && r.bottom > innerHeight * .15 && r.top < innerHeight && (reduce || ring.fade > 0);
   if (seen === reelSeen) return; reelSeen = seen; if (seen){ if (!userPaused && !done) tryPlay(); } else vid.pause(); };
 onScroll(gateVideo); document.addEventListener('visibilitychange', gateVideo);
