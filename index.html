@@ -102,17 +102,12 @@ main{position:relative;width:100%;overflow-x:clip}
 .fade-up.is-in{opacity:1;transform:none}
 
 /* ═════════ preloader ═════════ */
-.preloader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--gutter);transition:transform 650ms var(--wipe)}
+.preloader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:var(--gutter);transition:transform 650ms var(--wipe)}
 .preloader::before{content:"";position:absolute;inset:0;z-index:-10;background:var(--background)}
 .preloader > *{transition:opacity 300ms ease}
 .preloader.fade > *{opacity:0}
 .preloader.wipe{transform:translateY(-100%)}
 .preloader.done{pointer-events:none;visibility:hidden}
-/* one click to enter: browsers only allow the reel's voice after the visitor has clicked */
-.pre-enter{display:inline-flex;align-items:center;gap:.7rem;margin-top:2.6rem;min-height:48px;padding:0 1.6rem;border-radius:9999px;border:1px solid var(--accent);color:var(--foreground);font-size:.75rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:0;transform:translateY(12px);transition:opacity 500ms var(--expo),transform 600ms var(--expo),background-color 300ms ease,color 300ms ease}
-.pre-enter.show{opacity:1;transform:none}
-.pre-enter:hover,.pre-enter:focus-visible{background:var(--accent);color:var(--background)}
-.pre-enter svg{width:1rem;height:1rem;fill:currentColor;flex:none}
 .pre-brand{font-family:var(--font-display),"Anek Telugu","Anek Devanagari",sans-serif;font-weight:400;font-size:clamp(3rem,9vw,9rem);text-transform:uppercase;line-height:1.05;letter-spacing:-.01em;text-align:center;overflow:hidden;padding:.06em .04em .12em;max-width:100%}
 .pre-brand:lang(hi),.pre-brand:lang(te){font-weight:700;letter-spacing:0;line-height:1.45;font-size:clamp(2rem,7vw,7rem)}
 .pre-brand span{display:block;padding-bottom:.06em;background:linear-gradient(100deg,var(--foreground) 0%,var(--foreground) 36%,var(--accent-2) 50%,var(--foreground) 64%,var(--foreground) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:pre-in 520ms var(--expo) both,pre-shine 1s ease-out both}
@@ -498,7 +493,6 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 
 <div class="preloader" id="preloader" aria-hidden="true">
   <div class="pre-brand" id="pre-brand" lang="en"><span class="pre-type idle"><u>Ravi Teja Chillara</u><s><b></b><i></i></s></span></div>
-  <button type="button" class="pre-enter" id="pre-enter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm11.5-1.5v9a4.5 4.5 0 0 0 0-9z"/></svg><span>Enter with sound</span></button>
 </div>
 
 <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
@@ -794,11 +788,8 @@ else { lenis && lenis.stop(); window.scrollTo(0,0);
       type.classList.toggle('idle', n === 0 || n === EN.length); }
     else setName(t < teAt ? 1 : 2);
     if (t < endAt) return requestAnimationFrame(tick);
-    // wait for one click: it is what lets the reel play with its voice later
-    const enter = $('#pre-enter'); pre.removeAttribute('aria-hidden'); enter.hidden = false;
-    requestAnimationFrame(() => { enter.classList.add('show'); enter.focus({ preventScroll: true }); });
-    enter.addEventListener('click', () => { enter.disabled = true; pre.setAttribute('aria-hidden', 'true'); pre.classList.add('fade');
-      setupP.then(() => setTimeout(() => { pre.classList.add('wipe'); setTimeout(heroIn, 250); setTimeout(() => { pre.classList.add('done'); lenis && lenis.start(); }, 680); }, 300)); }, { once: true }); };
+    pre.classList.add('fade');
+    setupP.then(() => setTimeout(() => { pre.classList.add('wipe'); setTimeout(heroIn, 250); setTimeout(() => { pre.classList.add('done'); lenis && lenis.start(); }, 680); }, 500)); };
   // wait briefly for the typing font so it doesn't swap mid-word
   Promise.race([document.fonts.load('600 1em "Cinzel"').catch(() => {}), new Promise(r => setTimeout(r, 300))]).then(() => requestAnimationFrame(tick)); }
 
