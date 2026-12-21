@@ -389,6 +389,10 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 @media (min-width:1024px){.j-item{grid-template-columns:19rem 1fr;gap:var(--gutter);padding-left:3rem}}
 
 /* ═════════ training ═════════ */
+.shots{margin-top:4rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.shots img{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:cover}
+.shots>:first-child{grid-column:1/-1}.shots>:first-child img{aspect-ratio:3/2}
+@media (min-width:768px){.shots{grid-template-columns:3fr 2fr 2fr;gap:1.5rem}.shots>:first-child{grid-column:auto}.shots>*{height:clamp(18rem,30vw,30rem)}.shots img,.shots>:first-child img{aspect-ratio:auto}}
 .stats{margin-top:4rem;display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}
 .stat{display:flex;flex-direction:column;gap:1rem;border-bottom:1px solid var(--line);padding:2.5rem 0}
 .stat dd{font-family:var(--font-display);font-size:var(--fs-h1);line-height:1;transition:color 340ms ease-out}
@@ -409,12 +413,14 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 .slide-bg{position:absolute;inset:-4%;opacity:0;transform:scale(1.14);filter:blur(18px);transition:opacity 1100ms var(--expo),transform 1600ms var(--expo),filter 1100ms var(--expo)}
 .slide-bg svg{width:100%;height:100%}
 .slide-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.2),rgba(5,5,6,.82) 70%),linear-gradient(to top,rgba(5,5,6,.85),transparent 45%)}
+.slide-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 50%}
+.slide-bg.photo::after{background:linear-gradient(90deg,rgba(5,5,6,.72),rgba(5,5,6,.1) 26%,rgba(5,5,6,.15) 36%,rgba(5,5,6,.8) 62%),linear-gradient(to top,rgba(5,5,6,.9),transparent 45%),linear-gradient(to bottom,rgba(5,5,6,.7),transparent 26%)}
 .slide.on{pointer-events:auto}
 .slide.on .slide-bg{opacity:1;transform:scale(1);filter:blur(0)}
 .slide.off .slide-bg{opacity:0;transform:scale(1.08);filter:blur(14px)}
-.slide-copy{position:absolute;left:44%;right:calc(var(--gutter) + 3rem);top:50%;transform:translateY(-50%)}
+.slide-copy{container-type:inline-size;position:absolute;left:44%;right:calc(var(--gutter) + 3rem);top:50%;transform:translateY(-50%)}
 .slide-kicker{font-size:var(--fs-eyebrow);letter-spacing:.22em;text-transform:uppercase;color:var(--accent-2)}
-.slide-title{margin-top:1rem;font-family:var(--font-serif);font-weight:500;font-size:min(7.2rem,11vw);line-height:.86;text-transform:uppercase;letter-spacing:-.01em}
+.slide-title{margin-top:1rem;font-family:var(--font-serif);font-weight:500;font-size:min(7.2rem,14.6cqw);line-height:.86;text-transform:uppercase;letter-spacing:-.01em}
 .slide-title em{display:inline-block;margin-left:.6rem;font-size:.26em;font-style:italic;text-transform:none;color:var(--accent-2);vertical-align:.25em;letter-spacing:0}
 .slide-k,.slide-title,.slide-desc,.slide-btn{opacity:0;filter:blur(12px);transform:translateX(1.6rem);transition:opacity 900ms var(--expo),filter 900ms var(--expo),transform 1100ms var(--expo)}
 .slide.on .slide-k,.slide.on .slide-title,.slide.on .slide-desc,.slide.on .slide-btn{opacity:1;filter:blur(0);transform:none}
@@ -428,11 +434,12 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
 .work-foot .bar{width:12rem;height:1px;background:var(--line-strong);position:relative}
 .work-foot .bar i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(0)}
 .work-dots{position:absolute;z-index:3;left:var(--gutter);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.9rem}
-.work-dots button{display:flex;align-items:center;gap:.8rem;font-size:.6875rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);transition:color 300ms ease}
+.work-dots button{display:flex;align-items:center;gap:.8rem;font-size:.6875rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,241,234,.74);transition:color 300ms ease}
 .work-dots button::before{content:"";width:1rem;height:1px;background:currentColor;transition:width 420ms var(--expo)}
+.work-head .eyebrow,.work-foot .label{color:rgba(243,241,234,.74)}
 .work-dots button.on{color:var(--foreground)}
 .work-dots button.on::before{width:2.5rem;background:var(--accent)}
-@media (max-width:767px){.work{height:360vh}.work-dots{display:none}.slide-copy{left:var(--gutter);right:var(--gutter);top:auto;bottom:9rem;transform:none;width:auto}.slide-title{font-size:clamp(2.5rem,13.8vw,3.4rem)}.slide-desc{font-size:1rem}.slide-btn{bottom:2.6rem;right:var(--gutter);width:3.4rem;height:3.4rem}.work-foot .bar{width:6rem}.work-foot .label{display:none}}
+@media (max-width:767px){.slide-bg.photo::after{background:linear-gradient(to top,rgba(5,5,6,.94) 20%,rgba(5,5,6,.72) 55%,rgba(5,5,6,.12) 78%,rgba(5,5,6,.6))}.work{height:360vh}.work-dots{display:none}.slide-copy{left:var(--gutter);right:var(--gutter);top:auto;bottom:9rem;transform:none;width:auto}.slide-title{font-size:clamp(2.5rem,13.2vw,3.4rem)}.slide-desc{font-size:1rem}.slide-btn{bottom:2.6rem;right:var(--gutter);width:3.4rem;height:3.4rem}.work-foot .bar{width:6rem}.work-foot .label{display:none}}
 
 /* ═════════ principles ═════════ */
 .v-btn{display:flex;align-items:baseline;gap:1.25rem;width:100%;border-top:1px solid var(--line);padding:1.75rem 0;text-align:left}
@@ -691,6 +698,12 @@ html.menu-lock,html.menu-lock body{overflow:hidden}
     <div class="c7"><p class="eyebrow">Training &amp; Mentorship</p><h2 class="display h-section" style="max-width:15ch" data-split="lines">Learn with me.</h2></div>
     <div class="c5" style="align-self:end"><p class="lead" data-reveal>For over a decade Ravi has trained aspiring designers and animators in Hyderabad and online, sharing real industry experience from film studios, e-learning companies and his own ventures, and mentoring students to think like creative technologists.</p></div>
   </div>
+  <!-- temporary sample photos (CC0): replace with real training photos -->
+  <div class="shots">
+    <div data-reveal><img src="assets/samples/training-1.webp" width="960" height="640" loading="lazy" decoding="async" alt="Sample photo: people sketching in notebooks around a table"></div>
+    <div data-reveal style="--delay:110ms"><img src="assets/samples/training-2.webp" width="640" height="640" loading="lazy" decoding="async" alt="Sample photo: writing notes beside a red folder"></div>
+    <div data-reveal style="--delay:220ms"><img src="assets/samples/training-3.webp" width="640" height="640" loading="lazy" decoding="async" alt="Sample photo: a desk with a notebook and laptop in window light"></div>
+  </div>
   <dl class="stats">
     <div class="stat" data-reveal><dd>10 yrs</dd><dt>Graphic Design</dt></div>
     <div class="stat" data-reveal style="--delay:110ms"><dd>10 yrs</dd><dt>Adobe Photoshop</dt></div>
@@ -875,12 +888,12 @@ $('#xp-grid').innerHTML = XP.map((x, i) => `<div class="xp-item" data-reveal sty
   <h3 class="xp-title"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x.i]}</svg>${esc(x.t)}</h3><p>${esc(x.d)}</p>
   <ul class="tags">${x.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
 
-/* ── work slides data ── */
+/* ── work slides data ── img = temporary sample photo (CC0); replace the file or remove img to go back to the drawn art */
 const WORK = [
-  { k:'01 · Open source', t:'PPT', t2:'ToolBox', name:'PPT ToolBox', em:'Open source', art:'tiles', d:'An open-source PowerPoint add-in for designers: professional formatting controls, one click away.', href:'https://github.com/ravitejachillara/PPT-ToolBox', label:'GitHub' },
-  { k:'02 · Portfolio', t:'Creative', t2:'Technology', name:'Creative Technology', em:'Portfolio', art:'tree', d:'VFX, 3D animation, motion graphics, lighting, compositing, web development and AR work.', href:'https://www.scribd.com/document/452351237/Work-Portfolio-2018-Ravi-Teja-Chillara', label:'Scribd' },
-  { k:'03 · Since 2022', t:'Quantocos', t2:'', name:'Quantocos', em:'Pods', art:'phyllo', d:'A pod-based IT services company: dedicated teams instead of one-by-one hires.', href:null },
-  { k:'04 · Since 2018', t:'Sanskrutha', t2:'', name:'Sanskrutha', em:'AR / VR', art:'iso', d:'Immersive AR/VR experiences for education and branding.', href:null },
+  { k:'01 · Open source', t:'PPT', t2:'ToolBox', name:'PPT ToolBox', em:'Open source', art:'tiles', img:'assets/samples/work-ppt-toolbox.webp', pos:'0 0', d:'An open-source PowerPoint add-in for designers: professional formatting controls, one click away.', href:'https://github.com/ravitejachillara/PPT-ToolBox', label:'GitHub' },
+  { k:'02 · Portfolio', t:'Creative', t2:'Technology', name:'Creative Technology', em:'Portfolio', art:'tree', img:'assets/samples/work-creative-technology.webp', d:'VFX, 3D animation, motion graphics, lighting, compositing, web development and AR work.', href:'https://www.scribd.com/document/452351237/Work-Portfolio-2018-Ravi-Teja-Chillara', label:'Scribd' },
+  { k:'03 · Since 2022', t:'Quantocos', t2:'', name:'Quantocos', em:'Pods', art:'phyllo', img:'assets/samples/work-quantocos.webp', d:'A pod-based IT services company: dedicated teams instead of one-by-one hires.', href:null },
+  { k:'04 · Since 2018', t:'Sanskrutha', t2:'', name:'Sanskrutha', em:'AR / VR', art:'iso', img:'assets/samples/work-sanskrutha.webp', pos:'0 0', d:'Immersive AR/VR experiences for education and branding.', href:null },
 ];
 $('#slides').innerHTML = WORK.map((w, i) => `<article class="slide${i === 0 ? ' on' : ''}" data-i="${i}" aria-hidden="${i ? 'true' : 'false'}"${i ? ' inert' : ''}>
   <div class="slide-bg" data-art="${w.art}"></div>
@@ -890,7 +903,12 @@ $('#slides').innerHTML = WORK.map((w, i) => `<article class="slide${i === 0 ? ' 
   ${w.href ? `<a class="slide-btn" href="${w.href}" target="_blank" rel="noreferrer noopener" aria-label="Open ${esc(w.name)} on ${w.label}" data-magnetic>↗</a>` : `<a class="slide-btn" href="#contact" aria-label="Ask about ${esc(w.name)}" data-magnetic>→</a>`}
 </article>`).join('');
 lazy($('#arc-stage'), () => $$('#arc-wheel .liquid-media').forEach(m => { m.innerHTML = artSVG(m.dataset.art, 220, 270); }));
-lazy($('#slides'), () => $$('#slides .slide-bg').forEach(b => { b.innerHTML = artSVG(b.dataset.art, 1600, 1000); }));
+lazy($('#slides'), () => $$('#slides .slide-bg').forEach((b, i) => {
+  const art = () => { b.classList.remove('photo'); b.innerHTML = artSVG(b.dataset.art, 1600, 1000); };
+  if (!WORK[i].img) return art();
+  const im = new Image(1600, 1000); im.alt = ''; im.decoding = 'async'; im.onerror = art; im.src = WORK[i].img; if (WORK[i].pos) im.style.objectPosition = WORK[i].pos;
+  b.classList.add('photo'); b.replaceChildren(im);
+}));
 $('#work-dots').innerHTML = WORK.map((w, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}">${esc(w.name)}</button>`).join('');
 
 /* ── text splitting ── */
